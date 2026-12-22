@@ -377,7 +377,7 @@ export function festival({ pause, go, effect, ride, localMagic }) {
     }
     const r = show(n.name, 4, 'talking', n.job + '  ·  Cloudmas')
     const speech = el(r, 'speech')
-    speech.innerHTML = icon(face(n.type))
+    speech.innerHTML = icon(face(n.type)).replace('<svg ', '<svg width="104" height="104" ')
     const santa = n.type === 'santa',
       ready = progress() === 4
     el(

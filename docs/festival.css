@@ -417,18 +417,28 @@ body:has(#model:not([hidden])) :is(#book, #markers, #toast, #ridepanel) {
   touch-action: auto;
 }
 .fete .speech {
-  display: grid;
-  grid-template-columns: 104px 1fr;
+  display: flex;
   align-items: center;
-  gap: 22px;
   margin: 20px 0;
+  min-width: 0;
 }
-.fete .speech svg {
+.fete .speech > svg {
+  display: block;
+  width: 104px;
+  height: 104px;
+  min-width: 104px;
+  max-width: 104px;
+  flex: 0 0 104px;
+  margin-right: 22px;
   background: radial-gradient(#f7c28577, transparent);
   border: 1px solid #fddca066;
   border-radius: 50%;
 }
-.fete .speech p {
+.fete .speech > p {
+  flex: 1 1 0%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
   margin: 0 !important;
 }
 #dlg.talking {
@@ -511,8 +521,16 @@ body:has(#model:not([hidden])) :is(#book, #markers, #toast, #ridepanel) {
     font-size: 13px;
   }
   .fete .speech {
-    grid-template-columns: 68px 1fr;
-    gap: 13px;
+    align-items: flex-start;
+    margin: 16px 0 20px;
+  }
+  .fete .speech > svg {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    max-width: 68px;
+    flex-basis: 68px;
+    margin-right: 13px;
   }
   #dlg.fete p {
     font-size: 14px;
