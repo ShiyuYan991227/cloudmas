@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"
+  /><title>Cloudmas · 云上圣诞镇</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #222045;
+      color: ivory;
+      font: 15px system-ui;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+    }
+    header,
+    footer,
+    nav,
+    #act,
+    #pad {
+      position: fixed;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      left: 4%;
+      top: 5%;
+      text-shadow: 0 2px 10px #161438;
+      pointer-events: none;
+    }
+    b {
+      font: italic bold 34px Georgia;
+      color: #ffe4ae;
+    }
+    small {
+      display: block;
+      letter-spacing: 5px;
+      margin-top: 4px;
+    }
+    nav {
+      right: 4%;
+      top: 5%;
+    }
+    button,
+    footer,
+    dialog,
+    input {
+      font: inherit;
+      background: #161735cc;
+      border: 1px solid #fff5;
+      color: ivory;
+      padding: 11px 17px;
+      border-radius: 30px;
+      backdrop-filter: blur(15px);
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    #act {
+      background: #ffe2ac;
+      color: #40263c;
+    }
+    footer,
+    #act {
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    #act {
+      bottom: 15%;
+    }
+    dialog {
+      width:400px;max-width:92%;width: min(400px, 92%);
+      padding: 26px;
+      text-align: center;
+      background: #222043ed;
+      border-color: #efca99;
+    }
+    dialog::backdrop {
+      background: #14133055;
+    }
+    h2 {
+      color: #ffe2ac;
+    }
+    p {
+      line-height: 1.8;
+    }
+    dialog button,
+    input {
+      margin: 5px;
+    }
+    #pad,
+    [hidden] {
+      display: none !important;
+    }
+    i {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      height: 5px;
+      width: 5px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 5px gray;
+    }
+    @media (pointer: coarse), (max-width: 760px) {
+      footer {
+        display: none;
+      }
+      #pad {
+        display: grid !important;
+        grid-template-columns: repeat(3, 48px);
+        bottom: 5%;
+        left: 4%;
+        gap: 4px;
+      }
+      b {
+        font-size: 22px;
+      }
+      small {
+        font-size: 11px;
+        letter-spacing: 2px;
+      }
+      nav {
+        gap: 3px;
+      }
+      button {
+        padding: 10px;
+        font-size: 13px;
+      }
+      #act {
+        bottom: 24%;
+      }
+    }
+    body:after {
+      position: fixed;
+      top:0;bottom:0;left:0;right:0;
+      pointer-events: none;
+      content: '';
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 48%, #10083832 88%, #0e0a3655),
+        linear-gradient(#080f3345, transparent 18%, transparent 77%, #0a15424f);
+      z-index: 1;
+    }
+    header,
+    nav,
+    footer,
+    #act,
+    #pad {
+      z-index: 2;
+    }
+    header,
+    nav {
+      top: 32px;
+    }
+    header {
+      left: 34px;
+      gap: 13px;
+    }
+    header svg {
+      filter: drop-shadow(0 0 7px #ffb23566);
+    }
+    b {
+      font:
+        italic 600 35px Georgia,
+        serif;
+      color: #fff1cc;
+      letter-spacing: -1.4px;
+    }
+    small {
+      font: 13px system-ui;
+      letter-spacing: 5px;
+      color: #fff5d7;
+      text-align: center;
+    }
+    small:before,
+    small:after {
+      content: '✦';
+      font-size: 9px;
+      color: #ffd692;
+      margin: 0 6px;
+      vertical-align: 2px;
+    }
+    nav {
+      right: 34px;
+      gap: 10px;
+    }
+    nav button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: #1519398c;
+      box-shadow:
+        inset 0 0 0 3px #1e1d3726,
+        0 4px 16px #2e1e641f;
+      height: 44px;
+      font-size: 14px;
+      border-color: #ffe8ba75;
+      color: #fff7e8;
+    }
+    nav button svg {
+      stroke: #ffdfa0;
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    nav button:hover svg {
+      stroke: #693241;
+    }
+    #music {
+      width: 44px;
+      padding: 0;
+      font: 23px Georgia;
+    }
+    footer {
+      bottom: 30px;
+      padding: 11px 21px;
+      background: #161738ad;
+      box-shadow: 0 4px 20px #27275233;
+      border: 1px solid #f6e4c754;
+      gap: 18px;
+      color: #fff8ef;
+    }
+    footer span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    footer span + span {
+      padding-left: 18px;
+      border-left: 1px solid #fff3;
+    }
+    kbd {
+      font: 13px system-ui;
+      line-height: 22px;
+      text-align: center;
+      border: 1px solid #fff7;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      min-width: 24px;
+      color: #ffecbd;
+      margin-right: 2px;
+    }
+    kbd:last-of-type {
+      margin-right: 6px;
+    }
+    dialog {
+      background: linear-gradient(145deg, #20234bf7, #251b3bfa);
+      box-shadow:
+        0 20px 60px #10102b60,
+        inset 0 0 0 5px #170f3820;
+    }
+    dialog h2 {
+      font: 600 24px serif;
+      letter-spacing: 3px;
+    }
+    dialog h2:before,
+    dialog h2:after {
+      content: '✧';
+      color: #ffc974;
+      font-size: 17px;
+      margin: 0 9px;
+    }
+    @media (max-width: 760px) {
+      header {
+        left: 13px;
+        top: 17px;
+      }
+      header svg,
+      nav button svg {
+        display: none;
+      }
+      small {
+        letter-spacing: 1px;
+        font-size: 11px;
+      }
+      b {
+        font-size: 23px;
+      }
+      nav {
+        top: 17px;
+        right: 12px;
+        gap: 4px;
+      }
+      nav button {
+        font-size: 12px;
+        padding: 7px 11px;
+        height: 36px;
+      }
+      #music {
+        width: 36px;
+      }
+    }
+    dialog.chart-open {
+      width:520px;max-width:96%;width: min(520px, 96%);
+      padding: 16px 20px;
+      max-height: 96vh;
+      overflow: auto;
+      touch-action: pan-y;
+    }
+    dialog.chart-open h2 {
+      margin: 6px;
+    }
+    dialog.chart-open p {
+      margin: 5px;
+      font-size: 14px;
+    }
+    .chart {
+      position: relative;
+      height:43vh;max-height:334px;height: min(43vh, 334px);
+      min-height: 244px;
+      background: radial-gradient(circle at center, #ae81f02b, transparent 65%);
+      margin: 14px 0;
+    }
+    .chart::before,
+    .chart::after {
+      position: absolute;
+      content: '';
+      top:12%;bottom:12%;left:50%;right:50%;
+      border-left: 2px dashed #efc17b85;
+    }
+    .chart::after {
+      top:50%;bottom:50%;left:12%;right:12%;
+      border-top: 2px dashed #efc17b85;
+    }
+    .chart button {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      top: 50%;
+      left: 50%;
+      margin: 0;
+      padding: 10px 5px;
+      width: 30%;
+      background: #252144;
+      border-color: var(--ink);
+      z-index: 2;
+      color: var(--ink);
+      border-radius: 18px;
+    }
+    .chart button:hover {
+      background: #4c4477;
+    }
+    .chart sub {
+      display: block;
+      color: #fff9ea;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .chart .d1 {
+      top: 15%;
+    }
+    .chart .d2 {
+      left: 84%;
+    }
+    .chart .d3 {
+      top: 85%;
+    }
+    .chart .d4 {
+      left: 16%;
+    }
+    .chart em {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff565d;
+      box-shadow:
+        0 0 0 3px #fff6,
+        0 0 16px #ffb858;
+    }
+    .shops {
+      border-top: 1px solid #ffddaa33;
+      padding-top: 11px;
+    }
+    .shops button {
+      font-size: 14px;
+      padding: 8px 11px;
+      margin: 3px;
+    }
+    @media (max-width: 490px) {
+      .chart button {
+        font-size: 13px;
+      }
+      .chart sub {
+        font-size: 11px;
+      }
+      .shops button {
+        padding: 6px;
+        font-size: 12px;
+      }
+    }
+    #loading {
+      position: fixed;
+      top:0;bottom:0;left:0;right:0;
+      background: radial-gradient(ellipse at bottom, #443363, #131839 72%);
+      color: #ffe7b3;
+      display: grid;
+      place-content: center;
+      letter-spacing: 4px;
+      z-index: 5;
+    }
+    #show {
+      display: none;
+      position: fixed;
+      bottom: 3%;
+      right: 3%;
+      opacity: 0.55;
+      z-index: 4;
+    }
+    .hide #show {
+      display: block;
+    }
+    .hide header,
+    .hide nav,
+    .hide footer,
+    .hide #pad,
+    .hide i {
+      display: none !important;
+    }
+    #dlg.picture {
+      width:96vw;max-width:1150px;width: min(96vw, 1150px);
+      max-width: 96vw;
+    }
+    #dlg.picture p {
+      margin: 0;
+    }
+    #dlg {
+      max-height: 92dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+    @media (max-width: 640px) {
+      #hide,
+      header svg {
+        display: none;
+      }
+      nav {
+        right: 10px;
+      }
+      header {
+        left: 12px;
+      }
+      nav button {
+        padding: 8px;
+        gap: 4px;
+      }
+      #switch svg {
+        display: none;
+      }
+    }
+    header > svg {
+      display: none;
+    }
+    #portrait {
+      pointer-events: auto;
+      display: block;
+      border: 2px solid #ffe2a4;
+      border-radius: 50%;
+      height: 62px;
+      width: 62px;
+      background: #fff1d2;
+      box-shadow: 0 0 16px #ffe4a744;
+    }
+    #model {
+      position: fixed;
+      bottom: 4vh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      padding: 4px;
+      background: #111432a8;
+      backdrop-filter: blur(15px);
+      border-radius: 36px;
+      white-space: nowrap;
+    }
+    #model button {
+      background: transparent;
+      border: 0;
+    }
+    #model #turn[aria-pressed='true'] {
+      color: #ffe2ac;
+      background: #813e4f;
+    }
+    @media (max-width: 420px) {
+      #model button {
+        padding: 11px 2.4vw;
+        font-size: 13px;
+      }
+    }
+    @media (max-height: 480px) {
+      #model {
+        bottom: 2vh;
+      }
+      #model button {
+        padding: 8px 12px;
+      }
+    }
+    #model button:hover,
+    #model #return {
+      background: #ffe2ac;
+      color: #40263c;
+    }
+    body.role-picker footer,body.role-picker #pad,body.role-picker i,body.role-picker nav {
+      display: none !important;
+    }
+    @media (max-width: 680px) {
+      #portrait {
+        width: 40px;
+        height: 40px;
+      }
+      header {
+        gap: 5px;
+      }
+      header b {
+        font-size: 19px;
+      }
+      nav {
+        gap: 3px;
+      }
+      #music {
+        display: none;
+      }
+      small {
+        font-size: 10px;
+        letter-spacing: 1px;
+      }
+    }
+  body.role-picker header,body.role-picker #book,body.role-picker #toast,body.role-picker #markers,body.role-picker #show{display:none!important}
+#portrait{font-size:23px}
+#model .welcome{position:fixed;bottom:80vh;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;color:#ffe2ae;text-shadow:0 2px 8px #11102a;font:600 12px Georgia}
+.welcome strong{display:block;color:white;font:600 clamp(16px,3vh,28px) serif;margin-top:8px;letter-spacing:3px}
+#model #who{display:inline-block;width:5em;text-align:center;color:#fff4d8}
+#model #prevRole,#model #nextRole{font-size:22px;padding:7px 15px;color:#ffe2ae}
+@media(max-width:710px){#model #front,#model #side,#model #back{display:none}}
+@media(max-width:390px){#model #turn{display:none}}
+@media(max-height:500px){#model .welcome{display:none}}
+#loading{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:15px;padding:25px;}
+#loading strong{font:700 24px Georgia,serif;letter-spacing:1px;margin-bottom:16px}
+#loading small{color:#b7a8d5;letter-spacing:0;font:12px system-ui;margin-top:14px}
+body:after,#loading{top:0;right:0;bottom:0;left:0}
+header,nav{margin-top:env(safe-area-inset-top,0px)} #pad,#act{margin-bottom:env(safe-area-inset-bottom,0px)}
+@media(max-width:760px){#pad{grid-gap:4px}nav button{margin-left:2px}#model button{margin:2px}.welcome strong{font-size:21px}#model .welcome{bottom:75vh}}
+dialog:not([open]){display:none!important}dialog[open].compat-dialog{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;z-index:10;max-height:85vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(16,12,35,.65)}
+</style>
+  <link rel="stylesheet" href="./festival.css" />
+  <header>
+    <svg
+      width="49"
+      height="59"
+      viewBox="-30 -30 60 60"
+      stroke="#ffe2a2"
+      fill="none"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    >
+      <defs><path id="branch" d="M0 0V-27M-7-21L0-14 7-21M-5-13L0-8 5-13M0-27L-2-23 0-20 2-23Z" /></defs>
+      <use href="#branch" transform="rotate(0)" />
+      <use href="#branch" transform="rotate(60)" />
+      <use href="#branch" transform="rotate(120)" />
+      <use href="#branch" transform="rotate(180)" />
+      <use href="#branch" transform="rotate(240)" />
+      <use href="#branch" transform="rotate(300)" />
+      <circle r="4" fill="#fff3cb" />
+    </svg>
+    <button id="portrait" title="查看角色 · P" aria-label="更换角色"></button>
+    <div><b>Cloudmas</b><small id="place">极光长桥</small></div>
+  </header>
+  <nav>
+    <button id="hide" aria-label="隐藏界面" title="隐藏界面 H">
+      <svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15" /></svg>
+    </button>
+    <button id="music" aria-label="音乐">♫</button
+    ><button id="switch">
+      <svg viewBox="0 0 24 24">
+        <path d="M2 12Q12-3 22 12Q12 27 2 12Z" />
+        <circle cx="12" cy="12" r="3" /></svg
+      ><span id="view">第一人称</span></button
+    ><button id="map">
+      <svg viewBox="0 0 24 24"><path d="M2 6L9 3 15 6 22 3V18L15 21 9 18 2 21ZM9 3V18M15 6V21" /></svg>地图
+    </button>
+  </nav>
+  <div id="markers"></div>
+  <button id="book" title="圣诞手帐 · J" aria-label="圣诞手帐"></button>
+  <div id="toast" role="status" hidden></div>
+  <button id="dispatch" hidden>投递礼物</button>
+  <aside id="ridepanel" hidden>
+    <button id="faster">加速</button><button id="changeHorse">换匹小马</button>
+  </aside>
+  <i></i>
+  <footer>
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</span
+    ><span
+      ><svg width="22" height="20" fill="none" stroke="#ffedc3" stroke-width="1.5">
+        <rect x="3" y="1" width="12" height="18" rx="6" />
+        <path d="M9 5V8" /></svg
+      >拖动环视</span
+    ><span><kbd>V</kbd>切换视角</span><span><kbd>Shift</kbd>奔跑</span><span><kbd>E</kbd>互动</span>
+  </footer>
+  <button id="act" hidden></button>
+  <div id="pad">
+    <span></span><button>▲</button><span></span><button>◀</button><button>▼</button><button>▶</button>
+  </div>
+  <button id="show">显示</button>
+  <div id="loading" role="status"><strong>Cloudmas · 云上圣诞镇</strong><span>✧　正在点亮云上群岛　✧</span><small>若长时间未就绪，请退出后重新打开</small></div>
+  <aside id="model" hidden>
+    <div class="welcome">✧　C L O U D M A S　✧<strong>选一个身份，走进雪夜</strong></div>
+    <button id="prevRole" aria-label="上一个角色">‹</button><b id="who"></b><button id="nextRole" aria-label="下一个角色">›</button>
+    <button id="front">正面</button><button id="side">侧面</button><button id="back">背面</button
+    ><button id="turn" aria-pressed="false">旋转</button><button id="return">继续漫游</button>
+  </aside>
+  <dialog id="dlg"></dialog>
+  <script defer src="./bootstrap.js"></script>
+  <script defer src="./game.js"></script>
+</html>
