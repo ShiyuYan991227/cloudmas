@@ -1,6 +1,6 @@
-import { festival } from './festival.js?v=10'
+import { festival } from './festival.js'
 // Player models share the residents' articulated rig.
-import * as Aurora from './aurora/walk.js?v=10'
+import * as Aurora from './aurora/walk.js'
 import * as T from './three.module.min.js'
 function renderer() {
   const canvas = document.createElement('canvas')

@@ -552,7 +552,7 @@
 @media(max-width:390px){#model #turn{display:none}}
 @media(max-height:500px){#model .welcome{display:none}}
 </style>
-  <link rel="stylesheet" href="./festival.css?v=10" />
+  <link rel="stylesheet" href="./festival.css" />
   <header>
     <svg
       width="49"
@@ -619,27 +619,5 @@
     ><button id="turn" aria-pressed="false">旋转</button><button id="return">继续漫游</button>
   </aside>
   <dialog id="dlg"></dialog>
-  <script type="module">
-    const loader = document.getElementById('loading')
-    function recovery() {
-      if (!loader.isConnected) return
-      let b = document.createElement('button')
-      b.textContent = '用兼容模式进入小镇'
-      b.style.marginTop = '20px'
-      b.onclick = () => {
-        const link = new URL(location.href)
-        link.searchParams.set('mode', 'soft')
-        link.searchParams.set('v', '10')
-        location.replace(link)
-      }
-      loader.replaceChildren('正在等待雪镇的灯亮起', b)
-    }
-    const timer = setTimeout(recovery, 22000)
-    import('./town.js?v=10')
-      .catch((e) => {
-        console.error(e)
-        recovery()
-      })
-      .finally(() => clearTimeout(timer))
-  </script>
+  <script type="module" src="./game.js"></script>
 </html>
