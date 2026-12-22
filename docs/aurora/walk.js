@@ -10,8 +10,7 @@ const tex = {}
 await Promise.all(
   ['sky', 'window', 'fir'].map(async (n) => {
     let p = new Image()
-    p.src = new URL(n + '.png', import.meta.url).href
-    await p.decode()
+    await new Promise((resolve,reject)=>{p.onload=resolve;p.onerror=reject;p.src=new URL(n+'.png',import.meta.url).href})
     tex[n] = p
   }),
 )
@@ -603,7 +602,7 @@ function express(t) {
   return [X, Y, Z]
 }
 
-export function enable(renderer, scene, cam, tint) {
+export function enable(renderer, scene, cam, tint, mobile=false) {
   const maps = {}
   for (let [id, img] of Object.entries(tex)) {
     let t = (maps[id] = new T.Texture(img))
@@ -719,7 +718,7 @@ export function enable(renderer, scene, cam, tint) {
     batches.push([g, items, id])
   }
   const target = new T.WebGLRenderTarget(1, 1, {
-    samples: 2,
+    samples: mobile?0:2,
     generateMipmaps: true,
     minFilter: T.LinearMipmapLinearFilter,
   })
@@ -740,13 +739,13 @@ export function enable(renderer, scene, cam, tint) {
     ),
   )
 
-  return (t) => {
+  return (t, low=false) => {
     const [X, Y, Z] = express(t),
       x = cam.position.x,
       z = -cam.position.z
     const W = renderer.domElement.width,
       H = renderer.domElement.height
-    if (target.width !== W || target.height !== H) target.setSize(W, H)
+    if (!low && (target.width !== W || target.height !== H)) target.setSize(W, H)
     sky.position.copy(cam.position)
     rail.position.set(X, Y, -Z)
     rail.rotation.y = 0.0615
@@ -762,6 +761,7 @@ export function enable(renderer, scene, cam, tint) {
       })
       g.attributes.offset.needsUpdate = g.attributes.dims.needsUpdate = true
     }
+    if(low){renderer.setRenderTarget(null);renderer.render(scene,cam);return}
     renderer.setRenderTarget(target)
     renderer.render(scene, cam)
     renderer.setRenderTarget(null)

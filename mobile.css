@@ -1,0 +1,67 @@
+/* Responsive interaction layer: the canvas owns movement; panels keep native scrolling. */
+html,body{height:100%;width:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+#world-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;display:block}
+button, input, textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#dlg{max-height:90vh;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#dlg input,#dlg textarea{user-select:text;-webkit-user-select:text;touch-action:auto;font-size:16px;max-width:100%}
+#dlg .art svg{touch-action:none}
+#mobile-tools{display:none}
+.role-card,.role-select,.role-actions{display:inline-flex;align-items:center;gap:4px}
+#model .welcome{width:max-content;max-width:90vw;white-space:normal}
+body.role-picker header,body.role-picker nav,body.role-picker footer,body.role-picker #pad,body.role-picker #mobile-tools,body.role-picker #book,body.role-picker #toast,body.role-picker #markers,body.role-picker #show,body.role-picker i{display:none!important}
+body.ride-active #pad,body.ride-active #mobile-tools,body.hide #mobile-tools{display:none!important}
+@media (pointer:coarse),(max-width:760px){
+  :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+  header{top:calc(10px + var(--safe-top));left:calc(10px + var(--safe-left));gap:6px;max-width:48vw;height:44px}
+  header b{font-size:20px} header small{font-size:10px;letter-spacing:0;line-height:1.2;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #portrait{width:44px;height:44px;flex-shrink:0;padding:0;font-size:23px}
+  nav{top:calc(10px + var(--safe-top));right:calc(10px + var(--safe-right));gap:5px}
+  nav button{min-height:44px;padding:7px 9px;font-size:12px;backdrop-filter:none}
+  #hide{display:none} #music{display:flex;width:40px;min-width:40px}
+  #book{top:calc(67px + var(--safe-top));left:calc(10px + var(--safe-left));max-width:calc(100vw - 20px - var(--safe-left) - var(--safe-right));min-height:43px;border-radius:14px;backdrop-filter:none}
+  #book strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}
+  #pad{bottom:calc(14px + var(--safe-bottom));left:calc(13px + var(--safe-left));grid-template-columns:repeat(3,48px);gap:6px;touch-action:none;z-index:5}
+  #pad button{width:48px;height:48px;padding:0;font-size:19px;line-height:1;background:rgba(23,26,55,.74);border:1px solid #ffe6be88;box-shadow:inset 0 1px 3px #ffeac329;touch-action:none;backdrop-filter:none}
+  #pad button.pressed{background:#ffe1a8;color:#3e2538;transform:scale(.94)}
+  #mobile-tools{position:fixed;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:8px;right:calc(13px + var(--safe-right));bottom:calc(14px + var(--safe-bottom));pointer-events:none}
+  #mobile-tools button{pointer-events:auto;padding:8px 13px;min-height:44px;font-size:12px;backdrop-filter:none;background:rgba(23,26,55,.82)}
+  #run[aria-pressed=true]{background:#ffe2ac;color:#40263c;}
+  #lookHint{font-size:11px!important;min-height:36px!important;color:#f9e3b4}
+  #act:not([hidden]){position:fixed;bottom:calc(120px + var(--safe-bottom));right:calc(12px + var(--safe-right));left:auto;transform:none;max-width:min(64vw,260px);white-space:normal;min-height:48px;padding:10px 16px;font-size:14px;z-index:6;line-height:1.35}
+  #ridepanel{bottom:calc(76px + var(--safe-bottom));gap:8px;max-width:94vw;justify-content:center;flex-wrap:wrap}
+  body.ride-active #act:not([hidden]){bottom:calc(15px + var(--safe-bottom));right:calc(12px + var(--safe-right))}
+  #dispatch{top:calc(68px + var(--safe-top));max-width:94vw;white-space:normal;min-height:44px}
+  #toast{bottom:calc(180px + var(--safe-bottom));font-size:13px;max-width:90vw;white-space:normal}
+  #model{inset:0;transform:none;left:0;bottom:0;padding:0;background:none;backdrop-filter:none;border-radius:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none}
+  #model .welcome{position:static;transform:none;margin-top:calc(34px + var(--safe-top));margin-bottom:0;max-width:90vw;bottom:auto;font-size:13px;display:block}
+  #model .welcome strong{font-size:clamp(18px,5.2vw,24px);letter-spacing:1px}
+  #model .role-card{pointer-events:auto;display:flex;flex-direction:column;gap:5px;width:min(92vw,360px);margin-bottom:calc(12px + var(--safe-bottom));padding:10px 12px;border:1px solid #ffe4bc55;border-radius:22px;background:#18172fe8;box-shadow:0 6px 35px #090e2e70;white-space:normal}
+  #model .role-select{justify-content:space-between;width:100%;gap:5px}
+  #model .role-actions{width:100%;justify-content:center;gap:4px}
+  #model #front,#model #side,#model #back,#model #turn{display:block}
+  #model .role-actions button{display:block;min-width:42px;min-height:42px;padding:6px 9px;font-size:12px}
+  #model .role-select button{width:47px;height:46px;padding:0;font-size:28px;line-height:1}
+  #model #who{font-size:22px;width:auto;flex:1;text-align:center}
+  #model #return{min-height:46px;width:100%;font-size:15px;font-weight:650;letter-spacing:1px}
+  #dlg{width:calc(100vw - 18px - var(--safe-left) - var(--safe-right));max-width:640px;padding:16px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom));border-radius:20px;backdrop-filter:none}
+  #dlg.fete{padding:0;width:calc(100vw - 18px - var(--safe-left) - var(--safe-right));max-width:680px}
+  #dlg.fete .inner{padding:18px 16px 22px}
+  #dlg.fete h2{font-size:21px;margin-right:38px;overflow-wrap:anywhere}
+  #dlg.fete button.close{width:44px;height:44px;top:9px;right:9px}
+  #dlg.fete button{min-height:44px;overflow-wrap:anywhere}
+  #dlg.fete .art svg{height:auto;max-height:29vh;max-height:29dvh}
+  #dlg.fete .stage{grid-template-columns:minmax(0,1fr);gap:12px}
+  #dlg .chart{min-height:230px}
+  #dlg .chart button{min-height:44px}
+}
+@media (pointer:coarse) and (max-height:480px){
+  #model .welcome{margin-top:calc(10px + var(--safe-top));font-size:10px}
+  #model .welcome strong{font-size:16px} 
+  #model .role-card{flex-direction:row;flex-wrap:wrap;width:min(93vw,490px);padding:6px 10px;margin-bottom:calc(5px + var(--safe-bottom))}
+  #model .role-select{width:42%} #model .role-actions{width:55%} #model #return{min-height:38px}
+  #pad{grid-template-columns:repeat(3,42px);gap:4px} #pad button{width:42px;height:42px}
+  #book{top:calc(58px + var(--safe-top))} #book strong{display:none}
+  #act:not([hidden]){bottom:calc(100px + var(--safe-bottom))}
+  #dlg.fete .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:350px){#music{display:none}#portrait{width:40px;height:40px}header b{font-size:18px}}

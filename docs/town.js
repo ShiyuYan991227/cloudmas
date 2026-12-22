@@ -2,13 +2,17 @@ import { festival } from './festival.js'
 // Player models share the residents' articulated rig.
 import * as Aurora from './aurora/walk.js'
 import * as T from './three.module.min.js'
+const touchMode = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || innerWidth <= 760
+let renderQuality = touchMode ? 1 : 1.42
+let lastFrameTime=0, slowFrames=0, frameRequest=0, failedRendering=false
 function renderer() {
   const canvas = document.createElement('canvas')
+  try {
   const context =
     new URLSearchParams(location.search).get('mode') === 'soft'
       ? null
-      : canvas.getContext('webgl2', { antialias: true })
-  return context ? new T.WebGLRenderer({ canvas, context, antialias: true }) : fallback()
+      : canvas.getContext('webgl2', { antialias: !touchMode, powerPreference: 'high-performance' })
+  return context ? new T.WebGLRenderer({ canvas, context, antialias: !touchMode }) : fallback() } catch(e) { return fallback() }
 }
 const $ = (id) => document.getElementById(id),
   R = renderer(),
@@ -17,14 +21,33 @@ const $ = (id) => document.getElementById(id),
   C = new T.PerspectiveCamera(60, 1, 0.045, 378),
   pi = Math.PI,
   { sin, cos, random: r } = Math
+R.domElement.id='world-canvas'
 document.body.prepend(R.domElement)
-onresize = () => {
-  R.setPixelRatio(Math.min(devicePixelRatio, 1.42))
-  R.setSize(innerWidth, innerHeight)
-  C.aspect = innerWidth / innerHeight
+function resizeWorld() {
+  const w=Math.max(1,innerWidth), h=Math.max(1,innerHeight)
+  const pixelBudget=touchMode?900000:2400000
+  const ratio=Math.min(devicePixelRatio||1, renderQuality, Math.sqrt(pixelBudget/(w*h)))
+  R.setPixelRatio(ratio)
+  R.setSize(w,h)
+  C.aspect=w/h
   C.updateProjectionMatrix()
 }
-onresize()
+addEventListener('resize',resizeWorld)
+addEventListener('orientationchange',()=>setTimeout(resizeWorld,200))
+resizeWorld()
+function useCompatibleRenderer(){
+  if(failedRendering)return
+  failedRendering=true
+  cancelAnimationFrame(frameRequest)
+  const link=new URL(location.href)
+  if(link.searchParams.get('mode')==='soft'){
+    const n=document.createElement('div');n.id='loading';n.textContent='场景暂时无法渲染，请刷新后重试';document.body.append(n);return
+  }
+  link.searchParams.set('mode','soft')
+  location.replace(link)
+}
+if(native)R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();useCompatibleRenderer()})
+
 S.fog = new T.FogExp2(0x9985ce, 0.0079)
 S.add(new T.HemisphereLight(0xffefff, 0x8487e6, 1.45))
 let sun = new T.DirectionalLight(0xffd6b0, 1.83)
@@ -2058,7 +2081,7 @@ if (native) {
   }
 }
 let flakes = new T.BufferGeometry(),
-  pts = Float32Array.from({ length: 7200 }, () => r() * 42 - 21)
+  pts = Float32Array.from({ length: touchMode ? 2700 : 7200 }, () => r() * 42 - 21)
 flakes.setAttribute('position', new T.BufferAttribute(pts, 3))
 let flurry = new T.Points(
   flakes,
@@ -2092,6 +2115,8 @@ function update() {
   $('view').textContent = ['第一人称', '第三人称', '鸟瞰', '角色'][mode]
   girl.visible = mode != 0
   $('model').hidden = mode !== 3
+  document.body.classList.toggle('role-picker',mode===3)
+  if(mode===3)resetTouch()
 }
 let portraitAngle = 0,
   targetAngle = 0,
@@ -2657,18 +2682,23 @@ onkeydown = (e) => {
   if (e.code === 'KeyJ' && !riding) story.journal()
 }
 onkeyup = (e) => delete keys[e.code]
-onblur = () => {
-  keys = {}
-  drag = null
+onblur = () => { resetTouch();keys={};drag=null }
+let tapStart = null, lookPointer=null, maxDrag=0, touchRun=false
+const heldPointers=new Map()
+function resetTouch(){
+  heldPointers.clear();document.querySelectorAll('#pad button').forEach(b=>{delete keys[b.dataset.key];b.classList.remove('pressed')});
+  lookPointer=null;tapStart=null;drag=null;touchRun=false;$('run').setAttribute('aria-pressed','false');$('run').textContent='奔跑';
 }
-let tapStart = null
+function releaseDirection(e){const b=heldPointers.get(e.pointerId);if(!b)return;heldPointers.delete(e.pointerId);if(![...heldPointers.values()].includes(b)){delete keys[b.dataset.key];b.classList.remove('pressed')}}
 R.domElement.onpointerup = (e) => {
+  if(e.pointerId!==lookPointer)return
+  lookPointer=null;drag=null
   if (
     !tapStart ||
     mode > 1 ||
     riding ||
     dlg.open ||
-    Math.hypot(e.clientX - tapStart.clientX, e.clientY - tapStart.clientY) > 6
+    maxDrag > 9 || Math.hypot(e.clientX - tapStart.clientX, e.clientY - tapStart.clientY) > 9
   )
     return
   const point = new T.Vector3()
@@ -2699,12 +2729,13 @@ R.domElement.onpointerup = (e) => {
   best?.click()
 }
 R.domElement.onpointerdown = (e) => {
-  drag = e
-  tapStart = e
-  R.domElement.setPointerCapture(e.pointerId)
+  if(lookPointer!==null||dlg.open)return
+  lookPointer=e.pointerId;maxDrag=0;drag=e;tapStart=e
+  try{R.domElement.setPointerCapture(e.pointerId)}catch{}
 }
 R.domElement.onpointermove = (e) => {
-  if (drag) {
+  if (drag && e.pointerId===lookPointer) {
+    maxDrag=Math.max(maxDrag,Math.hypot(e.clientX-tapStart.clientX,e.clientY-tapStart.clientY))
     if (mode === 3) {
       if (spinning) spin(false)
       portraitAngle += (e.clientX - drag.clientX) * 0.011
@@ -2721,15 +2752,22 @@ R.domElement.onpointermove = (e) => {
     drag = e
   }
 }
-R.domElement.onlostpointercapture = () => (drag = null)
-document.querySelectorAll('#pad button').forEach((b, i) => {
-  let k = ['KeyW', 'KeyA', 'KeyS', 'KeyD'][i]
-  b.onpointerdown = (e) => {
-    b.setPointerCapture(e.pointerId)
-    keys[k] = 1
+function releaseLook(e){if(e.pointerId===lookPointer){lookPointer=null;tapStart=null;drag=null}}
+R.domElement.onlostpointercapture=releaseLook
+R.domElement.onpointercancel=releaseLook
+document.querySelectorAll('#pad button').forEach(b=>{
+  b.onpointerdown=e=>{
+    if(dlg.open||mode===3||riding)return
+    e.preventDefault();heldPointers.set(e.pointerId,b);keys[b.dataset.key]=1;b.classList.add('pressed')
+    try{b.setPointerCapture(e.pointerId)}catch{}
   }
-  b.onlostpointercapture = () => delete keys[k]
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=releaseDirection
 })
+addEventListener('pointerup',releaseDirection)
+addEventListener('pointercancel',releaseDirection)
+$('run').onclick=()=>{touchRun=!touchRun;$('run').setAttribute('aria-pressed',String(touchRun));$('run').textContent=touchRun?'慢走':'奔跑'}
+$('lookHint').onclick=()=>story.notify('左下方向键移动 · 拖动场景环视 · 靠近居民后点击互动')
+
 let audio
 $('music').onclick = () => {
   if (audio) {
@@ -2738,11 +2776,13 @@ $('music').onclick = () => {
     $('music').textContent = '♫'
     return
   }
-  let a = (audio = new AudioContext()),
+  if(!(window.AudioContext||window.webkitAudioContext))return
+  let a = (audio = new (window.AudioContext||window.webkitAudioContext)()),
     n = 0
   $('music').textContent = 'Ⅱ'
   function bell() {
     if (a != audio) return
+    if(document.hidden){setTimeout(bell,1000);return}
     let o = a.createOscillator(),
       g = a.createGain()
     o.frequency.value =
@@ -2874,17 +2914,26 @@ R.domElement.onwheel = (e) => {
 }
 let normalSnow = 'white',
   region = -1
-function frame() {
+function frame(now) {
+  if(failedRendering||document.hidden)return
   if (dlg.open) {
+    lastFrameTime=0;if(heldPointers.size||lookPointer!==null||touchRun)resetTouch();
     clock.getDelta()
-    requestAnimationFrame(frame)
+    frameRequest=requestAnimationFrame(frame)
     return
   }
+  if(now && lastFrameTime && touchMode){
+    const elapsed=now-lastFrameTime
+    if(elapsed<28){frameRequest=requestAnimationFrame(frame);return}
+    slowFrames=elapsed>65?slowFrames+1:Math.max(0,slowFrames-1)
+    if(slowFrames>30&&renderQuality>0.7){renderQuality=0.65;slowFrames=0;resizeWorld()}
+  }
+  if(now)lastFrameTime=now
   let dt = Math.min(0.183, clock.getDelta()),
     t = clock.elapsedTime,
     f = (keys.KeyW || keys.ArrowUp || 0) - (keys.KeyS || keys.ArrowDown || 0),
     l = (keys.KeyD || 0) - (keys.KeyA || 0),
-    running = !!(keys.ShiftLeft || keys.ShiftRight),
+    running = !!(keys.ShiftLeft || keys.ShiftRight || touchRun),
     fromX = x,
     fromZ = z,
     speed = riding || mode === 3 ? 0 : (dt * (running ? 6.2 : 3.08)) / Math.max(1, Math.hypot(f, l))
@@ -2968,9 +3017,11 @@ function frame() {
 
   const label = promptForPlayer(zone)
   act.hidden = !label
+  document.body.classList.toggle('ride-active',!!riding)
+  if(riding&&heldPointers.size)resetTouch()
   $('book').hidden = !!riding
   markerPositions()
-  if (label && act.textContent !== 'E　' + label) act.textContent = 'E　' + label
+  if(label){const actionLabel=(touchMode?'':'E　')+label;if(act.textContent!==actionLabel)act.textContent=actionLabel}
   let title =
     mode === 3
       ? '雪夜旅人'
@@ -3004,19 +3055,24 @@ function frame() {
   )
   flurry.visible = mode >= 2 || !roof(x, z)
   floatTown(t)
-  if (native) renderWinter(t)
-  else R.render(S, C)
-  requestAnimationFrame(frame)
+  try { if(native)renderWinter(t,renderQuality<0.7);else R.render(S,C) } catch(e){console.error(e);useCompatibleRenderer();return}
+  frameRequest=requestAnimationFrame(frame)
 }
-const renderWinter = native ? Aurora.enable(R, S, C, dome.material.color) : null
+const renderWinter = native ? Aurora.enable(R, S, C, dome.material.color, touchMode) : null
 if (native)
   R.debug.onShaderError = () => {
-    location.replace('./?v=10&mode=soft' + (mode === 3 ? '&view=girl' : ''))
+    useCompatibleRenderer()
   }
 $('prevRole').onclick=()=>choose(choice-1)
 $('nextRole').onclick=()=>choose(choice+1)
 choose(story.state.role||0)
 portrait()
+document.addEventListener('visibilitychange',()=>{
+  cancelAnimationFrame(frameRequest);resetTouch();keys={}
+  if(document.hidden){if(audio?.state==='running')audio.suspend().catch(()=>{});return}
+  if(audio?.state==='suspended')audio.resume().catch(()=>{})
+  clock.getDelta();lastFrameTime=0;frameRequest=requestAnimationFrame(frame)
+})
 frame()
 $('loading').remove()
 function fallback() {
@@ -3035,11 +3091,8 @@ function fallback() {
   }
   return {
     domElement: el,
-    setPixelRatio() {},
-    setSize(x, y) {
-      el.width = w = x
-      el.height = h = y
-    },
+    setPixelRatio(v) { this.ratio=v },
+    setSize(x,y) {const scale=Math.min(1,this.ratio||1,Math.sqrt((touchMode?480000:1800000)/(x*y)));el.width=w=Math.max(1,Math.round(x*scale));el.height=h=Math.max(1,Math.round(y*scale));el.style.width=x+'px';el.style.height=y+'px'},
     render() {
       let H = h * 0.8660254,
         F = C.rotation.x,

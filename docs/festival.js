@@ -1207,7 +1207,7 @@ export function festival({ pause, go, effect, ride, localMagic }) {
     const sound = (k) => {
       paint(k)
       try {
-        ctx ??= new AudioContext()
+        ctx ??= new (window.AudioContext||window.webkitAudioContext)()
         const o = ctx.createOscillator(),
           g = ctx.createGain()
         o.frequency.value = [523.25, 659.25, 784][k]

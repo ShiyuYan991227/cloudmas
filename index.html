@@ -2,7 +2,7 @@
 <html lang="zh">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1,user-scalable=no"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
   /><title>Cloudmas · 云上圣诞镇</title>
   <style>
     * {
@@ -14,8 +14,9 @@
       color: ivory;
       font: 15px system-ui;
       overflow: hidden;
-      touch-action: none;
+      touch-action: auto;
       user-select: none;
+      -webkit-user-select: none;
     }
     canvas {
       display: block;
@@ -553,6 +554,7 @@
 @media(max-height:500px){#model .welcome{display:none}}
 </style>
   <link rel="stylesheet" href="./festival.css" />
+  <link rel="stylesheet" href="./mobile.css" />
   <header>
     <svg
       width="49"
@@ -608,15 +610,16 @@
   </footer>
   <button id="act" hidden></button>
   <div id="pad">
-    <span></span><button>▲</button><span></span><button>◀</button><button>▼</button><button>▶</button>
+    <span></span><button data-key="KeyW" aria-label="向前移动">▲</button><span></span><button data-key="KeyA" aria-label="向左移动">◀</button><button data-key="KeyS" aria-label="向后移动">▼</button><button data-key="KeyD" aria-label="向右移动">▶</button>
   </div>
+  <div id="mobile-tools"><button id="run" aria-pressed="false" aria-label="切换奔跑">奔跑</button><button id="lookHint" aria-label="移动和环视提示">拖动环视</button></div>
   <button id="show">显示</button>
   <div id="loading">✧　正在点亮云上群岛　✧</div>
   <aside id="model" hidden>
     <div class="welcome">✧　C L O U D M A S　✧<strong>选一个身份，走进雪夜</strong></div>
-    <button id="prevRole" aria-label="上一个角色">‹</button><b id="who"></b><button id="nextRole" aria-label="下一个角色">›</button>
+    <div class="role-card"><div class="role-select"><button id="prevRole" aria-label="上一个角色">‹</button><b id="who"></b><button id="nextRole" aria-label="下一个角色">›</button></div><div class="role-actions">
     <button id="front">正面</button><button id="side">侧面</button><button id="back">背面</button
-    ><button id="turn" aria-pressed="false">旋转</button><button id="return">继续漫游</button>
+    ><button id="turn" aria-pressed="false">旋转</button></div><button id="return">继续漫游</button></div>
   </aside>
   <dialog id="dlg"></dialog>
   <script type="module" src="./game.js"></script>
